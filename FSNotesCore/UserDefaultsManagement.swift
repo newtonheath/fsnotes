@@ -83,6 +83,7 @@ public class UserDefaultsManagement {
         static let MaxChildDirs = "maxChildDirs"
         static let NoteType = "noteType"
         static let NoteExtension = "noteExtension"
+        static let OnlyShowMarkdownFiles = "onlyShowMarkdownFiles"
         static let GrammarChecking = "grammarChecking"
         static let GitStorage = "gitStorage"
         static let GitUsername = "gitUsername"
@@ -916,6 +917,15 @@ public class UserDefaultsManagement {
         }
         set {
             shared?.set(newValue, forKey: Constants.NoteExtension)
+        }
+    }
+
+    static var onlyShowMarkdownFiles: Bool {
+        get {
+            shared?.object(forKey: Constants.OnlyShowMarkdownFiles) as? Bool ?? false
+        }
+        set {
+            shared?.set(newValue, forKey: Constants.OnlyShowMarkdownFiles)
         }
     }
 

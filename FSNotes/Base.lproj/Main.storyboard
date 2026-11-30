@@ -1044,6 +1044,16 @@ CA
                                     <action selector="defaultExtension:" target="NHv-lG-vxt" id="Pgm-OZ-qRz"/>
                                 </connections>
                             </popUpButton>
+                            <button verticalHuggingPriority="750" toolTip="Show only .md and .markdown files in note lists" translatesAutoresizingMaskIntoConstraints="NO" id="mdOnly-Button">
+                                <rect key="frame" x="35" y="403" width="128" height="24"/>
+                                <buttonCell key="cell" type="check" title="Markdown only" bezelStyle="regularSquare" imagePosition="left" inset="2" id="mdOnly-Cell">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="showOnlyMarkdownFiles:" target="NHv-lG-vxt" id="mdOnly-Action"/>
+                                </connections>
+                            </button>
                             <popUpButton verticalHuggingPriority="750" horizontalCompressionResistancePriority="1" translatesAutoresizingMaskIntoConstraints="NO" id="UbX-Sa-Jtd">
                                 <rect key="frame" x="246" y="339" width="187" height="24"/>
                                 <popUpButtonCell key="cell" type="push" title="Autoname by Title (30s)" bezelStyle="rounded" alignment="left" lineBreakMode="truncatingTail" state="on" borderStyle="borderAndBezel" tag="5" imageScaling="proportionallyDown" inset="2" selectedItem="y5T-sb-gw4" id="3k2-O8-Jza">
@@ -1175,6 +1185,8 @@ CA
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="P8W-WS-MSI" secondAttribute="trailing" constant="20" symbolic="YES" id="JVx-Rc-KGH"/>
                             <constraint firstItem="UbX-Sa-Jtd" firstAttribute="firstBaseline" secondItem="JjB-78-ifK" secondAttribute="firstBaseline" id="JyW-lo-2O0"/>
                             <constraint firstItem="P8W-WS-MSI" firstAttribute="leading" secondItem="Cyw-aB-0wY" secondAttribute="trailing" constant="25" id="K4m-6p-4Ys"/>
+                            <constraint firstItem="mdOnly-Button" firstAttribute="leading" secondItem="4Xk-4f-czc" secondAttribute="leading" constant="35" id="mdOnly-Leading"/>
+                            <constraint firstItem="mdOnly-Button" firstAttribute="centerY" secondItem="Qf2-ns-Osr" secondAttribute="centerY" id="mdOnly-CenterY"/>
                             <constraint firstItem="4Kr-dW-0Jm" firstAttribute="leading" secondItem="4Xk-4f-czc" secondAttribute="leading" constant="20" symbolic="YES" id="KAC-HP-TqR"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="qW8-n9-YAx" secondAttribute="trailing" constant="35" id="LXA-gs-LZg"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="UbX-Sa-Jtd" secondAttribute="trailing" constant="35" id="M4E-yE-pX1"/>
@@ -1248,6 +1260,7 @@ CA
                         <outlet property="filesNaming" destination="UbX-Sa-Jtd" id="3L6-jh-WAB"/>
                         <outlet property="hideOnDeactivate" destination="qW8-n9-YAx" id="g1U-XI-JGU"/>
                         <outlet property="newNoteshortcutView" destination="rjd-D6-Jj2" id="Adh-7m-agR"/>
+                        <outlet property="onlyMarkdownFiles" destination="mdOnly-Button" id="mdOnly-Outlet"/>
                         <outlet property="quickNote" destination="B3F-c9-AP8" id="VI1-A8-kXk"/>
                         <outlet property="saveTextBundleMetaData" destination="Akc-AN-R9w" id="Xcl-DD-egH"/>
                         <outlet property="searchFocusOnESC" destination="UaP-4D-ZNN" id="SX9-jC-ect"/>

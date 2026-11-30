@@ -60,6 +60,11 @@ class SearchQuery {
     public func isFit(note: Note) -> Bool {
         return !note.name.isEmpty
             && (
+                self.type == .Trash
+                || !UserDefaultsManagement.onlyShowMarkdownFiles
+                || ["md", "markdown"].contains(note.url.pathExtension.lowercased())
+            )
+            && (
                 self.filter.isEmpty
                 || self.terms != nil && self.isMatched(note: note, terms: self.terms!)
             ) && (

@@ -27,6 +27,7 @@ class PreferencesGeneralViewController: NSViewController, NSTextFieldDelegate {
     @IBOutlet weak var filesNaming: NSPopUpButton!
     @IBOutlet weak var automaticConflictsResolution: NSButton!
     @IBOutlet weak var saveTextBundleMetaData: NSButton!
+    @IBOutlet weak var onlyMarkdownFiles: NSButton!
     @IBOutlet weak var textMatchAutoSelection: NSButton!
     @IBOutlet weak var hideOnDeactivate: NSButton!
     
@@ -60,6 +61,8 @@ class PreferencesGeneralViewController: NSViewController, NSTextFieldDelegate {
         automaticConflictsResolution.state = UserDefaultsManagement.automaticConflictsResolution ? .on : .off
 
         saveTextBundleMetaData.state = UserDefaultsManagement.useTextBundleMetaToStoreDates ? .on : .off
+
+        onlyMarkdownFiles.state = UserDefaultsManagement.onlyShowMarkdownFiles ? .on : .off
 
         externalEditorApp.delegate = self
         
@@ -140,6 +143,14 @@ class PreferencesGeneralViewController: NSViewController, NSTextFieldDelegate {
 
     @IBAction func saveTextBundleMetaData(_ sender: NSButton) {
         UserDefaultsManagement.useTextBundleMetaToStoreDates = sender.state == .on
+    }
+
+    @IBAction func showOnlyMarkdownFiles(_ sender: NSButton) {
+        UserDefaultsManagement.onlyShowMarkdownFiles = sender.state == .on
+
+        guard let viewController = ViewController.shared() else { return }
+        viewController.buildSearchQuery()
+        viewController.updateTable()
     }
     
     @IBAction func changeHideOnDeactivate(_ sender: NSButton) {
