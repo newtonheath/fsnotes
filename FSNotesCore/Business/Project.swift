@@ -851,18 +851,28 @@ public class Project: NSObject {
 
         var urls = [URL]()
         while let item = fileEnumerator.nextObject() as? URL {
-            if extensions.contains(item.pathExtension)
+            let pathComponents = item.pathComponents
+            let shouldSkip = extensions.contains(item.pathExtension)
                 || extensions.contains(item.lastPathComponent)
-                || item.path.contains("/assets")
-                || item.path.contains("/.cache")
-                || item.path.contains("/files")
-                || item.path.contains("/.Trash")
-                || item.path.contains("/Trash")
-                || item.path.contains(".textbundle")
-                || item.path.contains(".revisions")
-                || item.path.contains("/.")
-                || item == UserDefaultsManagement.trashURL {
-                fileEnumerator.skipDescendants()
+                || pathComponents.contains("assets")
+                || pathComponents.contains(".cache")
+                || pathComponents.contains("files")
+                || pathComponents.contains(".Trash")
+                || pathComponents.contains("Trash")
+                || pathComponents.contains(".textbundle")
+                || pathComponents.contains(".revisions")
+                || pathComponents.contains(where: { $0.hasPrefix(".") })
+                || item == UserDefaultsManagement.trashURL
+
+            if shouldSkip {
+                var isDirectoryResourceValue: AnyObject?
+                try? (item as NSURL).getResourceValue(
+                    &isDirectoryResourceValue,
+                    forKey: URLResourceKey.isDirectoryKey
+                )
+                if isDirectoryResourceValue as? Bool == true {
+                    fileEnumerator.skipDescendants()
+                }
                 continue
             }
             urls.append(item)
@@ -879,13 +889,14 @@ public class Project: NSObject {
                 var isPackageResourceValue: AnyObject?
                 try (url as NSURL).getResourceValue(&isPackageResourceValue, forKey: URLResourceKey.isPackageKey)
 
-                if isDirectoryResourceValue as? Bool == true,
-                    isPackageResourceValue as? Bool == false,
-                    url.isHidden() == false {
-                    
-                    i = i + 1
-                    fin.append(url)
-                }
+                guard isDirectoryResourceValue as? Bool == true else { continue }
+
+                guard isPackageResourceValue as? Bool != true else { continue }
+
+                guard url.isHidden() == false else { continue }
+
+                i = i + 1
+                fin.append(url)
             }
             catch let error as NSError {
                 print("Error: ", error.localizedDescription)

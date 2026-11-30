@@ -1289,7 +1289,7 @@ class SidebarOutlineView: NSOutlineView,
                 bookmarksManager.store(url: url)
                 bookmarksManager.save()
                 
-                if let results = self.storage.insert(url: url, bookmark: true) {
+                if let results = self.storage.insert(url: url, bookmark: true, rescanExisting: true) {
                     self.insertRows(projects: results)
                     
                     if let vc = self.viewDelegate {

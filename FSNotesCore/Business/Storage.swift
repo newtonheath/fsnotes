@@ -129,6 +129,8 @@ class Storage {
         for project in projects {
             if project.isBookmark {
                 _ = project.loadNotes()
+                // Refresh bookmarked trees that have changed since the cache was saved.
+                _ = insert(url: project.url, rescanExisting: true)
             }
         }
 
@@ -280,22 +282,31 @@ class Storage {
     public func getSidebarProjects() -> [Project] {
         return projects
             .filter({ $0.isBookmark || $0.parent?.isDefault == true })
-            .sorted(by: { $0.label.lowercased() < $1.label.lowercased() })
-            .sorted(by: { $0.settings.priority < $1.settings.priority })
+            .sorted(by: { $0.label.localizedStandardCompare($1.label) == .orderedAscending })
     }
 
     public func getDefaultTrash() -> Project? {
         return projects.first(where: { $0.isTrash })
     }
         
-    public func insert(url: URL, bookmark: Bool = false, cacheOnly: Bool = false) -> [Project]? {
+    public func insert(
+        url: URL,
+        bookmark: Bool = false,
+        cacheOnly: Bool = false,
+        rescanExisting: Bool = false
+    ) -> [Project]? {
         // Directory creation is also reported by the file-system observer. Keep
         // the existence check and insertion in one critical section so both
         // callers cannot create Project instances for the same directory.
         projectsLock.lock()
         defer { projectsLock.unlock() }
 
-        if projectExist(url: url)
+        let standardizedPath = url.standardizedFileURL.path
+        let existingProject = projects.first(where: {
+            $0.url.standardizedFileURL.path == standardizedPath
+        })
+
+        if (existingProject != nil && !rescanExisting)
             || url.lastPathComponent == "i"
             || url.lastPathComponent == "files"
             || url.lastPathComponent == "assets"
@@ -311,26 +322,30 @@ class Storage {
             return nil
         }
         
-        let project = Project(storage: self, url: url, isBookmark: bookmark)
-        var insert = [project]
+        let project = existingProject ?? Project(storage: self, url: url, isBookmark: bookmark)
+        var candidates = [Project]()
+        if existingProject == nil {
+            candidates.append(project)
+        }
         
         let results = project.getProjectsFSAndMemoryDiff()
-        insert.append(contentsOf: results.1)
-                
-        for item in insert {
-            if !projectExist(url: item.url) {
-                insertProject(project: item)
-                
-                _ = item.loadNotes(cacheOnly: cacheOnly)
-            }
+        candidates.append(contentsOf: results.1)
+
+        var inserted = [Project]()
+
+        for item in candidates where !projectExist(url: item.url) {
+            insertProject(project: item)
+            _ = item.loadNotes(cacheOnly: cacheOnly)
+            inserted.append(item)
         }
 
         // Newly discovered folders must have their parent/child relationships
         // before sidebar observers render them. Otherwise a new subfolder is
         // briefly (or permanently) treated as a root project.
         loadProjectRelations()
+
         
-        return insert
+        return inserted
     }
 
     private func assignTrash(by url: URL) {
@@ -845,7 +860,14 @@ class Storage {
                 || item.path.contains(".textbundle")
                 || item.path.contains(".revisions")
                 || item.path.contains("/.git") {
-                fileEnumerator.skipDescendants()
+                var isDirectoryResourceValue: AnyObject?
+                try? (item as NSURL).getResourceValue(
+                    &isDirectoryResourceValue,
+                    forKey: URLResourceKey.isDirectoryKey
+                )
+                if isDirectoryResourceValue as? Bool == true {
+                    fileEnumerator.skipDescendants()
+                }
                 continue
             }
             urls.append(item)
@@ -1462,7 +1484,9 @@ class Storage {
                     parent.child.append(project)
                 }
                 
-                parent.child = parent.child.sorted(by: { $0.settings.priority < $1.settings.priority })
+                parent.child = parent.child.sorted(by: {
+                    $0.label.localizedStandardCompare($1.label) == .orderedAscending
+                })
             }
         }
     }
